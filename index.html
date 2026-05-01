@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <title>Atelier — Considered objects, made well</title>
+    <meta
+      name="description"
+      content="A small studio of considered, hand-finished objects. Each piece is made in small batches and shipped with care."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "framer-motion": "https://esm.sh/framer-motion@11.3.19?deps=react@18.3.1",
+          "lucide-react": "https://esm.sh/lucide-react@0.439.0?deps=react@18.3.1"
+        }
+      }
+    </script>
+
+    <script>
+      // Pre-paint dark-mode resolution to avoid FOUC
+      (function () {
+        try {
+          var pref = localStorage.getItem("atelier-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var dark = pref === "dark" || (!pref && prefersDark);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Playfair Display"', "ui-serif", "Georgia", "serif"],
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            },
+            colors: {
+              ink: {
+                50: "#f6f5f3",
+                100: "#ecebe6",
+                200: "#d6d4cb",
+                300: "#b6b1a3",
+                400: "#8e887a",
+                500: "#6b6759",
+                600: "#4d4a40",
+                700: "#33312a",
+                800: "#1f1d19",
+                900: "#121110",
+                950: "#0b0b0c",
+              },
+              bronze: {
+                50: "#fbf6ee",
+                100: "#f3e6cf",
+                200: "#e6cb9c",
+                300: "#d4ab68",
+                400: "#bf8a3f",
+                500: "#a06d2a",
+                600: "#7f5520",
+                700: "#5e3f1a",
+                800: "#3f2a13",
+                900: "#241808",
+              },
+              jewel: {
+                emerald: "#1f4a3a",
+                sapphire: "#1c2e4a",
+                garnet: "#5a1f2a",
+              },
+            },
+            letterSpacing: {
+              luxe: "0.08em",
+            },
+            transitionTimingFunction: {
+              luxe: "cubic-bezier(0.4, 0, 0.2, 1)",
+            },
+            boxShadow: {
+              glow: "0 0 0 1px rgba(191,138,63,0.4), 0 10px 40px -10px rgba(191,138,63,0.45)",
+              float: "0 30px 60px -25px rgba(11,11,12,0.45)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      .font-serif {
+        font-family: "Playfair Display", ui-serif, Georgia, serif;
+      }
+
+      /* Custom range thumb / focus ring polish */
+      :focus-visible {
+        outline: none;
+      }
+      .focus-luxe:focus-visible {
+        box-shadow: 0 0 0 2px rgba(191, 138, 63, 0.7), 0 0 0 4px rgba(11, 11, 12, 0.06);
+      }
+
+      /* Subtle film-grain on hero */
+      .grain::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        mix-blend-mode: overlay;
+        opacity: 0.5;
+      }
+
+      /* Reveal fallback when JS hasn't hydrated yet (no flash) */
+      .pre-hydrate [data-reveal] {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      /* Image skeleton shimmer */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.04) 0%,
+          rgba(0, 0, 0, 0.08) 50%,
+          rgba(0, 0, 0, 0.04) 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.4s ease-in-out infinite;
+      }
+      .dark .skeleton {
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.04) 0%,
+          rgba(255, 255, 255, 0.08) 50%,
+          rgba(255, 255, 255, 0.04) 100%
+        );
+        background-size: 200% 100%;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Scrollbar restraint */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 999px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.18);
+      }
+    </style>
+  </head>
+  <body class="pre-hydrate bg-ink-50 text-ink-900 dark:bg-ink-950 dark:text-ink-100 antialiased">
+    <div id="root"></div>
+
+    <script type="module">
+      import React, {
+        useEffect,
+        useRef,
+        useState,
+        useMemo,
+        useCallback,
+        createContext,
+        useContext,
+      } from "react";
+      import { createRoot } from "react-dom/client";
+      import {
+        motion,
+        AnimatePresence,
+        useScroll,
+        useTransform,
+        useReducedMotion,
+        LazyMotion,
+        domAnimation,
+      } from "framer-motion";
+      import {
+        Menu,
+        X,
+        Sun,
+        Moon,
+        ArrowUpRight,
+        Star,
+        Plus,
+        Minus,
+        Check,
+        Instagram,
+        Twitter,
+        Mail,
+        ShoppingBag,
+        ChevronLeft,
+        ChevronRight,
+        Loader2,
+      } from "lucide-react";
+
+      document.body.classList.remove("pre-hydrate");
+
+      // ---------- THEME (editable at top) ----------
+      const BRAND = {
+        name: "Atelier",
+        tagline: "Considered objects, made well.",
+        heroSubhead:
+          "A small studio of hand-finished pieces. Made in batches of fewer than fifty, shipped wrapped in linen, kept for years.",
+        heroImage: "il_1588xN.7403513940_q8d8.jpg.avif",
+      };
+
+      // 14 small product images — edit titles, prices, descriptions to match your catalog.
+      const PRODUCTS = [
+        {
+          id: "p01",
+          file: "il_75x75.7403502068_pdw1.jpg.avif",
+          title: "Object N°01",
+          subtitle: "Hand-finished",
+          price: 128,
+          tone: "Bronze patina",
+          stock: 12,
+          desc:
+            "Cast in small batches and finished by hand. The patina deepens with use; no two pieces age the same.",
+        },
+        {
+          id: "p02",
+          file: "il_75x75.7403502156_cvg1.jpg.avif",
+          title: "Object N°02",
+          subtitle: "Limited run",
+          price: 96,
+          tone: "Warm walnut",
+          stock: 6,
+          desc:
+            "Turned from a single block of European walnut. Finished in plant-based oil and beeswax.",
+        },
+        {
+          id: "p03",
+          file: "il_75x75.7403502192_5icu.jpg.avif",
+          title: "Object N°03",
+          subtitle: "Studio favourite",
+          price: 142,
+          tone: "Soft graphite",
+          stock: 9,
+          desc: "An everyday companion. Subtle weight, balanced hand-feel, quiet finish.",
+        },
+        {
+          id: "p04",
+          file: "il_75x75.7403502194_9043.jpg.avif",
+          title: "Object N°04",
+          subtitle: "New",
+          price: 88,
+          tone: "Ivory bone",
+          stock: 18,
+          desc: "Pared back to its essential lines. Designed to disappear into daily ritual.",
+        },
+        {
+          id: "p05",
+          file: "il_75x75.7451415523_5x8r.jpg.avif",
+          title: "Object N°05",
+          subtitle: "Heritage",
+          price: 164,
+          tone: "Aged brass",
+          stock: 4,
+          desc: "Cast from a 1970s pattern recovered from the studio archive. Finished by Marisol.",
+        },
+        {
+          id: "p06",
+          file: "il_75x75.7451415571_4u3p.jpg.avif",
+          title: "Object N°06",
+          subtitle: "Limited run",
+          price: 112,
+          tone: "Olive stoneware",
+          stock: 7,
+          desc: "Wheel-thrown stoneware in a slow-fired olive glaze. Each piece subtly unique.",
+        },
+        {
+          id: "p07",
+          file: "il_75x75.7451415573_91x6.jpg.avif",
+          title: "Object N°07",
+          subtitle: "Hand-finished",
+          price: 134,
+          tone: "Sumi black",
+          stock: 11,
+          desc: "Inked in sumi and sealed in matte wax. A piece that quiets the room around it.",
+        },
+        {
+          id: "p08",
+          file: "il_75x75.7451415575_7rli.jpg.avif",
+          title: "Object N°08",
+          subtitle: "Studio favourite",
+          price: 78,
+          tone: "Linen white",
+          stock: 22,
+          desc: "Pared, light, plain — a study in restraint. Pairs with everything in the line.",
+        },
+        {
+          id: "p09",
+          file: "il_75x75.7451415585_dzxh.jpg.avif",
+          title: "Object N°09",
+          subtitle: "Limited run",
+          price: 156,
+          tone: "Forest emerald",
+          stock: 5,
+          desc: "A jewel-toned glaze developed over fourteen kiln tests. Bottle-green at depth.",
+        },
+        {
+          id: "p10",
+          file: "il_75x75.7451415587_rtzs.jpg.avif",
+          title: "Object N°10",
+          subtitle: "New",
+          price: 102,
+          tone: "Sand oak",
+          stock: 14,
+          desc: "Hand-planed oak with a soft, sandy finish. Warm to the touch.",
+        },
+        {
+          id: "p11",
+          file: "il_75x75.7451415591_o129.jpg.avif",
+          title: "Object N°11",
+          subtitle: "Heritage",
+          price: 188,
+          tone: "Antique copper",
+          stock: 3,
+          desc: "Hammered by hand and left to develop a living patina over weeks of finishing.",
+        },
+        {
+          id: "p12",
+          file: "il_75x75.7451415597_ps5g.jpg.avif",
+          title: "Object N°12",
+          subtitle: "Hand-finished",
+          price: 124,
+          tone: "Sapphire ink",
+          stock: 8,
+          desc: "A cool blue under low light, near-black at dusk. Shifts with the room.",
+        },
+        {
+          id: "p13",
+          file: "il_75x75.7451415603_bsyo.jpg.avif",
+          title: "Object N°13",
+          subtitle: "Studio favourite",
+          price: 92,
+          tone: "Bisque",
+          stock: 16,
+          desc: "Unglazed and lightly burnished — a quiet, chalk-soft surface.",
+        },
+        {
+          id: "p14",
+          file: "il_75x75.7451415607_tt4v.jpg.avif",
+          title: "Object N°14",
+          subtitle: "Limited run",
+          price: 148,
+          tone: "Garnet red",
+          stock: 6,
+          desc: "Hand-mixed glaze in a deep, slow garnet. Made from the studio's signature recipe.",
+        },
+      ];
+
+      const TESTIMONIALS = [
+        {
+          quote:
+            "Every piece arrives feeling like it was meant for the spot you set it in. The finish, the weight, the wrap — nothing was hurried.",
+          name: "Hana Mori",
+          role: "Interior Designer, Kyoto",
+          rating: 5,
+          initials: "HM",
+        },
+        {
+          quote:
+            "I bought one. I have since bought eleven. They sit on a shelf in our home that I keep deliberately almost empty.",
+          name: "Theodore Aalto",
+          role: "Architect, Helsinki",
+          rating: 5,
+          initials: "TA",
+        },
+        {
+          quote:
+            "Atelier feels like the antidote to the algorithm. Slow, considered, and entirely worth the wait between batches.",
+          name: "Camille Renaud",
+          role: "Editor, Paris",
+          rating: 5,
+          initials: "CR",
+        },
+        {
+          quote:
+            "The detail on the wax finish alone is something I haven't seen at any price. A studio that respects its own craft.",
+          name: "Devi Iyer",
+          role: "Ceramicist, Mumbai",
+          rating: 5,
+          initials: "DI",
+        },
+      ];
+
+      // ---------- THEME CONTEXT ----------
+      const ThemeCtx = createContext({ theme: "light", toggle: () => {} });
+      function ThemeProvider({ children }) {
+        const [theme, setTheme] = useState(() =>
+          document.documentElement.classList.contains("dark") ? "dark" : "light",
+        );
+        const toggle = useCallback(() => {
+          setTheme((t) => {
+            const next = t === "dark" ? "light" : "dark";
+            document.documentElement.classList.toggle("dark", next === "dark");
+            try {
+              localStorage.setItem("atelier-theme", next);
+            } catch {}
+            return next;
+          });
+        }, []);
+        return (
+          <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>
+        );
+      }
+      const useTheme = () => useContext(ThemeCtx);
+
+      // ---------- TOAST ----------
+      const ToastCtx = createContext({ push: () => {} });
+      function ToastProvider({ children }) {
+        const [toasts, setToasts] = useState([]);
+        const push = useCallback((t) => {
+          const id = Math.random().toString(36).slice(2);
+          setToasts((s) => [...s, { id, ...t }]);
+          setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), 4200);
+        }, []);
+        return (
+          <ToastCtx.Provider value={{ push }}>
+            {children}
+            <div className="pointer-events-none fixed bottom-6 right-6 z-[100] flex flex-col gap-2">
+              <AnimatePresence>
+                {toasts.map((t) => (
+                  <motion.div
+                    key={t.id}
+                    initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                    transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                    className={[
+                      "pointer-events-auto min-w-[260px] max-w-[360px] rounded-xl border px-4 py-3 shadow-float backdrop-blur-md",
+                      t.tone === "error"
+                        ? "border-jewel-garnet/40 bg-white/90 text-jewel-garnet dark:bg-ink-900/90 dark:text-bronze-200"
+                        : "border-bronze-300/40 bg-white/90 text-ink-900 dark:bg-ink-900/90 dark:text-ink-50",
+                    ].join(" ")}
+                    role="status"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5">
+                        {t.tone === "error" ? (
+                          <X size={16} />
+                        ) : (
+                          <Check size={16} className="text-bronze-500" />
+                        )}
+                      </div>
+                      <div className="text-sm leading-snug">
+                        <div className="font-medium">{t.title}</div>
+                        {t.body && (
+                          <div className="text-ink-500 dark:text-ink-300">{t.body}</div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </ToastCtx.Provider>
+        );
+      }
+      const useToast = () => useContext(ToastCtx);
+
+      // ---------- IMAGE WITH SKELETON ----------
+      function SmoothImage({ src, alt, className = "", aspect = "1/1", priority = false }) {
+        const [loaded, setLoaded] = useState(false);
+        return (
+          <div
+            className={["relative overflow-hidden", className].join(" ")}
+            style={{ aspectRatio: aspect, contain: "layout paint" }}
+          >
+            {!loaded && <div className="absolute inset-0 skeleton" aria-hidden />}
+            <img
+              src={src}
+              alt={alt}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+              className={[
+                "h-full w-full object-cover transition-opacity duration-700 ease-luxe",
+                loaded ? "opacity-100" : "opacity-0",
+              ].join(" ")}
+              draggable="false"
+            />
+          </div>
+        );
+      }
+
+      // ---------- REVEAL ----------
+      function Reveal({ children, delay = 0, y = 24, className = "" }) {
+        const reduce = useReducedMotion();
+        return (
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
+            transition={{ duration: 0.7, delay, ease: [0.4, 0, 0.2, 1] }}
+            className={className}
+          >
+            {children}
+          </motion.div>
+        );
+      }
+
+      // ---------- NAV ----------
+      const NAV = [
+        { id: "collection", label: "Collection" },
+        { id: "studio", label: "Studio" },
+        { id: "voices", label: "Voices" },
+        { id: "journal", label: "Journal" },
+      ];
+
+      function Nav({ onCart }) {
+        const [scrolled, setScrolled] = useState(false);
+        const [open, setOpen] = useState(false);
+        const [active, setActive] = useState("collection");
+        const { theme, toggle } = useTheme();
+
+        useEffect(() => {
+          const onScroll = () => setScrolled(window.scrollY > 12);
+          onScroll();
+          window.addEventListener("scroll", onScroll, { passive: true });
+          return () => window.removeEventListener("scroll", onScroll);
+        }, []);
+
+        useEffect(() => {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting) setActive(e.target.id);
+              });
+            },
+            { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
+          );
+          NAV.forEach((n) => {
+            const el = document.getElementById(n.id);
+            if (el) obs.observe(el);
+          });
+          return () => obs.disconnect();
+        }, []);
+
+        useEffect(() => {
+          document.body.style.overflow = open ? "hidden" : "";
+        }, [open]);
+
+        return (
+          <>
+            <motion.header
+              initial={false}
+              animate={{
+                backgroundColor: scrolled
+                  ? theme === "dark"
+                    ? "rgba(11,11,12,0.66)"
+                    : "rgba(246,245,243,0.72)"
+                  : "rgba(0,0,0,0)",
+                borderColor: scrolled
+                  ? theme === "dark"
+                    ? "rgba(255,255,255,0.08)"
+                    : "rgba(0,0,0,0.06)"
+                  : "rgba(0,0,0,0)",
+              }}
+              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+              className="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md backdrop-saturate-150"
+            >
+              <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+                <a
+                  href="#top"
+                  className="font-serif text-xl tracking-luxe focus-luxe rounded-sm"
+                  aria-label={`${BRAND.name} — home`}
+                >
+                  {BRAND.name}
+                </a>
+
+                <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+                  {NAV.map((n) => (
+                    <a
+                      key={n.id}
+                      href={`#${n.id}`}
+                      className="group relative py-1 text-sm tracking-wide text-ink-700 dark:text-ink-200 hover:text-ink-900 dark:hover:text-white transition-colors focus-luxe rounded-sm"
+                    >
+                      {n.label}
+                      <motion.span
+                        className="absolute -bottom-0.5 left-0 h-px bg-bronze-500"
+                        initial={false}
+                        animate={{
+                          width: active === n.id ? "100%" : "0%",
+                        }}
+                        transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+                      />
+                      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-ink-400 transition-[width] duration-500 ease-luxe group-hover:w-full" />
+                    </a>
+                  ))}
+                </nav>
+
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <button
+                    onClick={toggle}
+                    aria-label="Toggle theme"
+                    className="grid h-10 w-10 place-items-center rounded-full text-ink-700 dark:text-ink-200 hover:bg-ink-200/60 dark:hover:bg-ink-800/60 transition-colors focus-luxe"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {theme === "dark" ? (
+                        <motion.span
+                          key="sun"
+                          initial={{ rotate: -90, opacity: 0 }}
+                          animate={{ rotate: 0, opacity: 1 }}
+                          exit={{ rotate: 90, opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="grid place-items-center"
+                        >
+                          <Sun size={18} />
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="moon"
+                          initial={{ rotate: 90, opacity: 0 }}
+                          animate={{ rotate: 0, opacity: 1 }}
+                          exit={{ rotate: -90, opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="grid place-items-center"
+                        >
+                          <Moon size={18} />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </button>
+
+                  <button
+                    onClick={onCart}
+                    aria-label="Open bag"
+                    className="hidden sm:grid h-10 w-10 place-items-center rounded-full text-ink-700 dark:text-ink-200 hover:bg-ink-200/60 dark:hover:bg-ink-800/60 transition-colors focus-luxe"
+                  >
+                    <ShoppingBag size={18} />
+                  </button>
+
+                  <button
+                    onClick={() => setOpen(true)}
+                    aria-label="Open menu"
+                    className="md:hidden grid h-10 w-10 place-items-center rounded-full text-ink-700 dark:text-ink-200 hover:bg-ink-200/60 dark:hover:bg-ink-800/60 transition-colors focus-luxe"
+                  >
+                    <Menu size={20} />
+                  </button>
+                </div>
+              </div>
+            </motion.header>
+
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  className="fixed inset-0 z-[60] md:hidden"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <div
+                    className="absolute inset-0 bg-ink-950/40 backdrop-blur-sm"
+                    onClick={() => setOpen(false)}
+                  />
+                  <motion.aside
+                    initial={{ x: "100%" }}
+                    animate={{ x: 0 }}
+                    exit={{ x: "100%" }}
+                    transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+                    className="absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col bg-ink-50 dark:bg-ink-950 px-7 pt-6 pb-10"
+                    role="dialog"
+                    aria-label="Mobile menu"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-serif text-xl tracking-luxe">{BRAND.name}</span>
+                      <button
+                        onClick={() => setOpen(false)}
+                        aria-label="Close menu"
+                        className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-200/60 dark:hover:bg-ink-800/60 transition-colors focus-luxe"
+                      >
+                        <X size={20} />
+                      </button>
+                    </div>
+                    <nav className="mt-12 flex flex-col gap-2" aria-label="Mobile primary">
+                      {NAV.map((n, i) => (
+                        <motion.a
+                          key={n.id}
+                          href={`#${n.id}`}
+                          onClick={() => setOpen(false)}
+                          initial={{ opacity: 0, x: 16 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            delay: 0.08 + i * 0.05,
+                            duration: 0.4,
+                            ease: [0.4, 0, 0.2, 1],
+                          }}
+                          className="font-serif text-3xl tracking-luxe py-2 text-ink-900 dark:text-ink-50"
+                        >
+                          {n.label}
+                        </motion.a>
+                      ))}
+                    </nav>
+                    <div className="mt-auto text-sm text-ink-500 dark:text-ink-400">
+                      <p className="font-serif italic">{BRAND.tagline}</p>
+                      <div className="mt-4 flex items-center gap-4">
+                        <a
+                          href="#"
+                          aria-label="Instagram"
+                          className="hover:text-bronze-500 transition-colors"
+                        >
+                          <Instagram size={18} />
+                        </a>
+                        <a
+                          href="#"
+                          aria-label="Twitter"
+                          className="hover:text-bronze-500 transition-colors"
+                        >
+                          <Twitter size={18} />
+                        </a>
+                        <a
+                          href="mailto:hello@atelier.studio"
+                          aria-label="Email"
+                          className="hover:text-bronze-500 transition-colors"
+                        >
+                          <Mail size={18} />
+                        </a>
+                      </div>
+                    </div>
+                  </motion.aside>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        );
+      }
+
+      // ---------- HERO ----------
+      function Hero() {
+        const ref = useRef(null);
+        const { scrollYProgress } = useScroll({
+          target: ref,
+          offset: ["start start", "end start"],
+        });
+        const reduce = useReducedMotion();
+        const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 50]);
+        const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.3]);
+
+        return (
+          <section
+            id="top"
+            ref={ref}
+            className="relative h-[100svh] min-h-[640px] w-full overflow-hidden grain"
+          >
+            <motion.div style={{ y, opacity }} className="absolute inset-0">
+              <SmoothImage
+                src={BRAND.heroImage}
+                alt=""
+                priority
+                aspect="auto"
+                className="h-full w-full"
+              />
+            </motion.div>
+            <div className="absolute inset-0 bg-gradient-to-b from-ink-950/55 via-ink-950/35 to-ink-950/85" />
+
+            <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-20 sm:px-8 sm:pb-28">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                className="text-xs uppercase tracking-luxe text-bronze-200/90"
+              >
+                Spring batch — released in fifteen
+              </motion.p>
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.95, delay: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                className="mt-4 max-w-3xl font-serif text-5xl leading-[1.05] text-white sm:text-6xl md:text-7xl"
+              >
+                {BRAND.tagline}
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.5, ease: [0.4, 0, 0.2, 1] }}
+                className="mt-6 max-w-xl text-base leading-relaxed text-ink-100/85 sm:text-lg"
+              >
+                {BRAND.heroSubhead}
+              </motion.p>
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.7, ease: [0.4, 0, 0.2, 1] }}
+                className="mt-10 flex flex-wrap items-center gap-4"
+              >
+                <a
+                  href="#collection"
+                  className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-bronze-400 px-7 py-3.5 text-sm font-medium tracking-wide text-ink-950 transition-all duration-500 ease-luxe hover:bg-bronze-300 hover:shadow-glow focus-luxe"
+                >
+                  <span>View the collection</span>
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform duration-500 ease-luxe group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+                <a
+                  href="#studio"
+                  className="group inline-flex items-center gap-2 px-2 py-3.5 text-sm tracking-wide text-ink-100 hover:text-white transition-colors focus-luxe rounded-sm"
+                >
+                  <span className="relative">
+                    Inside the studio
+                    <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-ink-100 transition-[width] duration-500 ease-luxe group-hover:w-full" />
+                  </span>
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform duration-500 ease-luxe group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </motion.div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.2, duration: 0.8 }}
+              className="absolute inset-x-0 bottom-6 z-10 mx-auto flex justify-center"
+              aria-hidden
+            >
+              <motion.div
+                animate={reduce ? {} : { y: [0, 8, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                className="h-10 w-px bg-gradient-to-b from-transparent via-ink-100/50 to-transparent"
+              />
+            </motion.div>
+          </section>
+        );
+      }
+
+      // ---------- MARQUEE ----------
+      function Marquee() {
+        const items = [
+          "Made in small batches",
+          "Shipped wrapped in linen",
+          "Free returns within 30 days",
+          "Carbon-neutral delivery",
+          "Lifetime repair promise",
+        ];
+        return (
+          <section
+            aria-hidden
+            className="overflow-hidden border-y border-ink-200 dark:border-ink-800 py-5 bg-ink-50 dark:bg-ink-950"
+          >
+            <div className="flex gap-12 whitespace-nowrap animate-[marquee_36s_linear_infinite] will-change-transform">
+              {[...items, ...items, ...items].map((t, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-12 text-xs uppercase tracking-luxe text-ink-500 dark:text-ink-300"
+                >
+                  {t}
+                  <span className="h-1 w-1 rounded-full bg-bronze-400" />
+                </span>
+              ))}
+            </div>
+            <style>{`@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-33.333%) } }`}</style>
+          </section>
+        );
+      }
+
+      // ---------- COLLECTION GRID ----------
+      function Collection({ onSelect }) {
+        const [filter, setFilter] = useState("All");
+        const tags = useMemo(() => {
+          const s = new Set(PRODUCTS.map((p) => p.subtitle));
+          return ["All", ...Array.from(s)];
+        }, []);
+        const filtered = useMemo(
+          () => (filter === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.subtitle === filter)),
+          [filter],
+        );
+
+        return (
+          <section id="collection" className="mx-auto max-w-7xl px-5 sm:px-8 py-24 sm:py-32">
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                  <p className="text-xs uppercase tracking-luxe text-bronze-500">
+                    The Collection
+                  </p>
+                  <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-[1.05]">
+                    Fourteen pieces, this season.
+                  </h2>
+                  <p className="mt-4 max-w-xl text-ink-500 dark:text-ink-300 leading-relaxed">
+                    Each object is finished in the studio, photographed in natural light, and
+                    shipped only when it has passed the quiet test of being worth keeping.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {tags.map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setFilter(t)}
+                      className={[
+                        "rounded-full border px-4 py-2 text-xs uppercase tracking-luxe transition-all duration-300 ease-luxe focus-luxe",
+                        filter === t
+                          ? "border-ink-900 bg-ink-900 text-ink-50 dark:border-ink-50 dark:bg-ink-50 dark:text-ink-950"
+                          : "border-ink-200 text-ink-600 hover:border-ink-400 hover:text-ink-900 dark:border-ink-800 dark:text-ink-300 dark:hover:text-ink-50",
+                      ].join(" ")}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+
+            <motion.ul
+              role="list"
+              className="mt-14 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              layout
+            >
+              <AnimatePresence mode="popLayout">
+                {filtered.map((p, i) => (
+                  <ProductCard key={p.id} product={p} index={i} onSelect={onSelect} />
+                ))}
+              </AnimatePresence>
+            </motion.ul>
+          </section>
+        );
+      }
+
+      function ProductCard({ product, index, onSelect }) {
+        const reduce = useReducedMotion();
+        return (
+          <motion.li
+            layout
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10, transition: { duration: 0.25 } }}
+            viewport={{ once: true, margin: "-5% 0px" }}
+            transition={{
+              duration: 0.7,
+              delay: Math.min(index * 0.05, 0.35),
+              ease: [0.4, 0, 0.2, 1],
+            }}
+          >
+            <button
+              onClick={() => onSelect(product)}
+              className="group block w-full text-left focus-luxe rounded-sm"
+              aria-label={`Open ${product.title}`}
+            >
+              <div className="relative overflow-hidden rounded-sm bg-ink-100 dark:bg-ink-900">
+                <motion.div
+                  whileHover={reduce ? {} : { scale: 1.05 }}
+                  transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
+                  className="will-change-transform"
+                >
+                  <SmoothImage src={product.file} alt={product.title} aspect="4/5" />
+                </motion.div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/30 via-transparent to-transparent opacity-0 transition-opacity duration-500 ease-luxe group-hover:opacity-100" />
+                <span className="absolute left-3 top-3 rounded-full border border-white/30 bg-ink-950/30 px-2.5 py-1 text-[10px] uppercase tracking-luxe text-ink-50 backdrop-blur-md">
+                  {product.subtitle}
+                </span>
+                <span className="absolute right-3 bottom-3 inline-flex translate-y-1 items-center gap-1 rounded-full bg-ink-50/90 px-3 py-1.5 text-xs text-ink-900 opacity-0 backdrop-blur-md transition-all duration-500 ease-luxe group-hover:translate-y-0 group-hover:opacity-100 dark:bg-ink-50/90">
+                  Quick view <ArrowUpRight size={12} />
+                </span>
+              </div>
+              <div className="mt-4 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg leading-tight">{product.title}</h3>
+                  <p className="mt-1 text-xs uppercase tracking-luxe text-ink-500 dark:text-ink-400">
+                    {product.tone}
+                  </p>
+                </div>
+                <p className="shrink-0 text-sm text-ink-700 dark:text-ink-200 tabular-nums">
+                  ${product.price}
+                </p>
+              </div>
+            </button>
+          </motion.li>
+        );
+      }
+
+      // ---------- PRODUCT MODAL ----------
+      function ProductModal({ product, onClose }) {
+        const { push } = useToast();
+        const [qty, setQty] = useState(1);
+        const [adding, setAdding] = useState(false);
+        const closeBtn = useRef(null);
+
+        useEffect(() => {
+          const onKey = (e) => {
+            if (e.key === "Escape") onClose();
+          };
+          window.addEventListener("keydown", onKey);
+          document.body.style.overflow = "hidden";
+          closeBtn.current?.focus();
+          return () => {
+            window.removeEventListener("keydown", onKey);
+            document.body.style.overflow = "";
+          };
+        }, [onClose]);
+
+        if (!product) return null;
+
+        const submit = async () => {
+          setAdding(true);
+          await new Promise((r) => setTimeout(r, 850));
+          setAdding(false);
+          push({
+            title: "Added to bag",
+            body: `${qty} × ${product.title} — $${(qty * product.price).toFixed(0)}`,
+          });
+          onClose();
+        };
+
+        return (
+          <motion.div
+            className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={product.title}
+          >
+            <div
+              className="absolute inset-0 bg-ink-950/55 backdrop-blur-md"
+              onClick={onClose}
+            />
+            <motion.div
+              initial={{ y: 60, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 30, opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
+              className="relative z-10 m-3 w-full max-w-4xl overflow-hidden rounded-t-2xl sm:rounded-2xl bg-ink-50 shadow-float dark:bg-ink-900"
+            >
+              <button
+                ref={closeBtn}
+                onClick={onClose}
+                aria-label="Close"
+                className="absolute right-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-ink-50/90 text-ink-700 backdrop-blur hover:bg-white dark:bg-ink-800/90 dark:text-ink-200 dark:hover:bg-ink-800 focus-luxe"
+              >
+                <X size={18} />
+              </button>
+              <div className="grid sm:grid-cols-2">
+                <div className="bg-ink-100 dark:bg-ink-800">
+                  <SmoothImage src={product.file} alt={product.title} aspect="1/1" priority />
+                </div>
+                <div className="flex flex-col p-7 sm:p-10">
+                  <p className="text-xs uppercase tracking-luxe text-bronze-500">
+                    {product.subtitle}
+                  </p>
+                  <h3 className="mt-2 font-serif text-3xl leading-tight">{product.title}</h3>
+                  <p className="mt-2 text-sm uppercase tracking-luxe text-ink-500 dark:text-ink-400">
+                    {product.tone}
+                  </p>
+                  <p className="mt-5 text-ink-600 dark:text-ink-300 leading-relaxed">
+                    {product.desc}
+                  </p>
+                  <div className="mt-6 flex items-baseline gap-3">
+                    <span className="font-serif text-3xl tabular-nums">${product.price}</span>
+                    <span className="text-xs text-ink-500 dark:text-ink-400">
+                      {product.stock} left in this batch
+                    </span>
+                  </div>
+
+                  <div className="mt-7 flex items-center gap-3">
+                    <div className="inline-flex items-center rounded-full border border-ink-300 dark:border-ink-700">
+                      <button
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                        aria-label="Decrease quantity"
+                        className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-200/60 dark:hover:bg-ink-800 transition-colors focus-luxe"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="w-8 text-center text-sm tabular-nums">{qty}</span>
+                      <button
+                        onClick={() =>
+                          setQty((q) => Math.min(product.stock, q + 1))
+                        }
+                        aria-label="Increase quantity"
+                        className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-200/60 dark:hover:bg-ink-800 transition-colors focus-luxe"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={submit}
+                      disabled={adding}
+                      className="group relative inline-flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-ink-900 px-6 py-3 text-sm font-medium tracking-wide text-ink-50 transition-all duration-500 ease-luxe hover:shadow-glow disabled:opacity-80 dark:bg-bronze-400 dark:text-ink-950 focus-luxe"
+                    >
+                      {adding ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>Adding…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Add to bag</span>
+                          <ArrowUpRight
+                            size={14}
+                            className="transition-transform duration-500 ease-luxe group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          />
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <ul className="mt-7 space-y-2 text-sm text-ink-500 dark:text-ink-400">
+                    <li className="flex items-center gap-2">
+                      <Check size={14} className="text-bronze-500" /> Ships within 3 working days
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check size={14} className="text-bronze-500" /> Wrapped by hand in linen
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check size={14} className="text-bronze-500" /> Lifetime repair promise
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        );
+      }
+
+      // ---------- STUDIO STORY ----------
+      function Studio() {
+        return (
+          <section
+            id="studio"
+            className="relative overflow-hidden bg-ink-100 dark:bg-ink-900 py-24 sm:py-32"
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 md:grid-cols-12">
+              <Reveal className="md:col-span-5">
+                <p className="text-xs uppercase tracking-luxe text-bronze-500">The Studio</p>
+                <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-[1.05]">
+                  A small room, slow hours, a lot of patience.
+                </h2>
+              </Reveal>
+              <Reveal delay={0.15} className="md:col-span-6 md:col-start-7">
+                <p className="text-lg leading-relaxed text-ink-700 dark:text-ink-200">
+                  Atelier began in a single room above a hardware shop. Twelve years on, the
+                  practice is the same: design only what we'd want to keep ourselves, finish
+                  each piece by hand, and never make more than the season can sustain.
+                </p>
+                <p className="mt-5 text-ink-600 dark:text-ink-300 leading-relaxed">
+                  We work with three suppliers, all within a hundred kilometres. Every batch is
+                  documented, signed, and registered for our lifetime repair guarantee.
+                </p>
+                <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-ink-200 dark:border-ink-800 pt-8">
+                  {[
+                    { v: "12", l: "Years" },
+                    { v: "<50", l: "Per batch" },
+                    { v: "100km", l: "Sourcing" },
+                  ].map((s) => (
+                    <div key={s.l}>
+                      <dt className="font-serif text-3xl">{s.v}</dt>
+                      <dd className="mt-1 text-xs uppercase tracking-luxe text-ink-500 dark:text-ink-400">
+                        {s.l}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            </div>
+          </section>
+        );
+      }
+
+      // ---------- TESTIMONIALS ----------
+      function Voices() {
+        const ref = useRef(null);
+        const { scrollYProgress } = useScroll({
+          target: ref,
+          offset: ["start end", "end start"],
+        });
+        const reduce = useReducedMotion();
+        const y1 = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -40]);
+        const y2 = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -20]);
+
+        return (
+          <section id="voices" ref={ref} className="mx-auto max-w-7xl px-5 sm:px-8 py-24 sm:py-32">
+            <Reveal>
+              <div className="flex items-end justify-between gap-6">
+                <div>
+                  <p className="text-xs uppercase tracking-luxe text-bronze-500">Voices</p>
+                  <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-[1.05]">
+                    What people say once they've lived with it.
+                  </h2>
+                </div>
+                <div className="hidden md:flex items-center gap-2 text-bronze-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={14} fill="currentColor" />
+                  ))}
+                  <span className="ml-1 text-xs uppercase tracking-luxe text-ink-500 dark:text-ink-400">
+                    4.97 from 1,284 reviews
+                  </span>
+                </div>
+              </div>
+            </Reveal>
+
+            <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {TESTIMONIALS.map((t, i) => (
+                <motion.div
+                  key={t.name}
+                  style={{ y: i % 2 === 0 ? y1 : y2 }}
+                  className="will-change-transform"
+                >
+                  <Reveal delay={i * 0.07}>
+                    <TestimonialCard t={t} />
+                  </Reveal>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      function TestimonialCard({ t }) {
+        const [hover, setHover] = useState(false);
+        return (
+          <article
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+            className="relative rounded-2xl border border-ink-200 bg-white p-8 transition-shadow duration-500 ease-luxe hover:shadow-float dark:border-ink-800 dark:bg-ink-900"
+          >
+            <div className="flex items-center gap-1 text-bronze-400" aria-label={`${t.rating} stars`}>
+              {[...Array(t.rating)].map((_, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    delay: 0.15 + i * 0.07,
+                    duration: 0.4,
+                    ease: [0.4, 0, 0.2, 1],
+                  }}
+                >
+                  <Star size={14} fill="currentColor" />
+                </motion.span>
+              ))}
+            </div>
+            <blockquote className="mt-6 font-serif text-xl leading-snug text-ink-900 dark:text-ink-50">
+              "{t.quote}"
+            </blockquote>
+            <div className="mt-7 flex items-center gap-4">
+              <div className="relative">
+                <div className="grid h-11 w-11 place-items-center rounded-full bg-ink-900 text-sm font-medium tracking-wide text-ink-50 dark:bg-bronze-400 dark:text-ink-950">
+                  {t.initials}
+                </div>
+                <AnimatePresence>
+                  {hover && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                      transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+                      className="absolute left-1/2 top-12 z-20 w-44 -translate-x-1/2 rounded-lg border border-ink-200 bg-white px-3 py-2 text-xs shadow-float dark:border-ink-700 dark:bg-ink-800"
+                    >
+                      <div className="font-medium text-ink-900 dark:text-ink-50">{t.name}</div>
+                      <div className="mt-0.5 text-ink-500 dark:text-ink-300">{t.role}</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+              <div className="text-sm">
+                <div className="font-medium">{t.name}</div>
+                <div className="text-ink-500 dark:text-ink-400">{t.role}</div>
+              </div>
+            </div>
+          </article>
+        );
+      }
+
+      // ---------- CTA + NEWSLETTER ----------
+      function CTA() {
+        const { push } = useToast();
+        const [email, setEmail] = useState("");
+        const [touched, setTouched] = useState(false);
+        const [loading, setLoading] = useState(false);
+
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        const submit = async (e) => {
+          e.preventDefault();
+          setTouched(true);
+          if (!valid) {
+            push({
+              tone: "error",
+              title: "Check your email",
+              body: "That doesn't look right just yet.",
+            });
+            return;
+          }
+          setLoading(true);
+          await new Promise((r) => setTimeout(r, 950));
+          setLoading(false);
+          setEmail("");
+          setTouched(false);
+          push({
+            title: "You're on the list",
+            body: "We'll write before each batch is released.",
+          });
+        };
+
+        return (
+          <section
+            id="journal"
+            className="relative isolate overflow-hidden bg-ink-950 text-ink-50"
+          >
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-60"
+              style={{
+                background:
+                  "radial-gradient(60% 60% at 70% 20%, rgba(191,138,63,0.18) 0%, transparent 60%), radial-gradient(50% 60% at 20% 80%, rgba(31,74,58,0.25) 0%, transparent 60%)",
+              }}
+            />
+            <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 py-24 sm:py-32 md:grid-cols-12">
+              <Reveal className="md:col-span-7">
+                <p className="text-xs uppercase tracking-luxe text-bronze-300">The Journal</p>
+                <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-[1.05]">
+                  A quiet letter, sent before each batch.
+                </h2>
+                <p className="mt-5 max-w-xl text-ink-200 leading-relaxed">
+                  No promotions. No pressure. Just a note when something new is finished — with
+                  photographs, the maker's name, and a small story about what we learned.
+                </p>
+              </Reveal>
+              <Reveal delay={0.15} className="md:col-span-5 md:self-end">
+                <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+                  <label htmlFor="email" className="sr-only">
+                    Email
+                  </label>
+                  <div className="group relative">
+                    <input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@somewhere.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onBlur={() => setTouched(true)}
+                      aria-invalid={touched && !valid}
+                      className={[
+                        "w-full rounded-full border bg-transparent px-6 py-4 pr-36 text-base outline-none transition-colors duration-500 ease-luxe placeholder:text-ink-500",
+                        touched && !valid
+                          ? "border-jewel-garnet/70"
+                          : "border-ink-700 focus:border-bronze-300",
+                      ].join(" ")}
+                    />
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="absolute right-1.5 top-1.5 inline-flex items-center gap-1.5 rounded-full bg-bronze-400 px-5 py-2.5 text-sm font-medium tracking-wide text-ink-950 transition-all duration-500 ease-luxe hover:bg-bronze-300 hover:shadow-glow disabled:opacity-80 focus-luxe"
+                    >
+                      {loading ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <ArrowUpRight size={14} />
+                      )}
+                      {loading ? "Sending" : "Subscribe"}
+                    </button>
+                  </div>
+                  <AnimatePresence>
+                    {touched && !valid && email.length > 0 && (
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="px-2 text-sm text-bronze-200"
+                      >
+                        That email doesn't look right just yet.
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                  <p className="px-2 text-xs text-ink-400">
+                    By subscribing you agree to our{" "}
+                    <a href="#" className="underline-offset-2 hover:underline">
+                      privacy
+                    </a>
+                    . Unsubscribe in one click.
+                  </p>
+                </form>
+              </Reveal>
+            </div>
+          </section>
+        );
+      }
+
+      // ---------- FOOTER ----------
+      function Footer() {
+        const cols = [
+          { h: "Shop", l: ["The Collection", "Limited runs", "Studio favourites", "Heritage"] },
+          { h: "Studio", l: ["About", "Sustainability", "Repair promise", "Press"] },
+          { h: "Care", l: ["Shipping", "Returns", "Contact", "FAQ"] },
+        ];
+        return (
+          <footer className="border-t border-ink-200 bg-ink-50 dark:border-ink-800 dark:bg-ink-950">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 py-16 sm:py-20">
+              <div className="grid grid-cols-2 gap-10 sm:grid-cols-2 md:grid-cols-5">
+                <div className="col-span-2 md:col-span-2">
+                  <p className="font-serif text-3xl tracking-luxe">{BRAND.name}</p>
+                  <p className="mt-3 max-w-xs text-sm text-ink-500 dark:text-ink-400 leading-relaxed">
+                    {BRAND.heroSubhead}
+                  </p>
+                  <div className="mt-6 flex items-center gap-3">
+                    {[
+                      { Icon: Instagram, label: "Instagram" },
+                      { Icon: Twitter, label: "Twitter" },
+                      { Icon: Mail, label: "Email" },
+                    ].map(({ Icon, label }) => (
+                      <a
+                        key={label}
+                        href="#"
+                        aria-label={label}
+                        className="grid h-10 w-10 place-items-center rounded-full border border-ink-200 text-ink-700 transition-all duration-500 ease-luxe hover:-translate-y-0.5 hover:border-bronze-400 hover:text-bronze-500 dark:border-ink-800 dark:text-ink-200 focus-luxe"
+                      >
+                        <Icon size={16} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                {cols.map((c) => (
+                  <div key={c.h}>
+                    <h4 className="text-xs uppercase tracking-luxe text-ink-500 dark:text-ink-400">
+                      {c.h}
+                    </h4>
+                    <ul className="mt-4 space-y-2.5 text-sm">
+                      {c.l.map((x) => (
+                        <li key={x}>
+                          <a
+                            href="#"
+                            className="group inline-flex items-center gap-1 text-ink-700 transition-colors duration-300 ease-luxe hover:text-bronze-500 dark:text-ink-200"
+                          >
+                            <span className="relative">
+                              {x}
+                              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-bronze-500 transition-[width] duration-500 ease-luxe group-hover:w-full" />
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-ink-200 pt-6 text-xs text-ink-500 dark:border-ink-800 dark:text-ink-400 sm:flex-row sm:items-center">
+                <p>© {new Date().getFullYear()} {BRAND.name} Studio. Made carefully.</p>
+                <p className="font-serif italic">{BRAND.tagline}</p>
+              </div>
+            </div>
+          </footer>
+        );
+      }
+
+      // ---------- BAG DRAWER (lightweight) ----------
+      function BagDrawer({ open, onClose }) {
+        return (
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                className="fixed inset-0 z-[70]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                <div
+                  className="absolute inset-0 bg-ink-950/40 backdrop-blur-sm"
+                  onClick={onClose}
+                />
+                <motion.aside
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "100%" }}
+                  transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+                  className="absolute right-0 top-0 flex h-full w-[88%] max-w-md flex-col bg-ink-50 dark:bg-ink-950 px-7 pt-6 pb-10"
+                  role="dialog"
+                  aria-label="Bag"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-serif text-xl">Your bag</span>
+                    <button
+                      onClick={onClose}
+                      aria-label="Close bag"
+                      className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-200/60 dark:hover:bg-ink-800/60 transition-colors focus-luxe"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <div className="mt-12 grid place-items-center text-center">
+                    <ShoppingBag size={32} className="text-ink-400" />
+                    <p className="mt-4 font-serif text-2xl">Your bag is empty.</p>
+                    <p className="mt-2 max-w-xs text-sm text-ink-500 dark:text-ink-400">
+                      Find something you'll keep for years from this season's collection.
+                    </p>
+                    <a
+                      href="#collection"
+                      onClick={onClose}
+                      className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink-900 px-6 py-3 text-sm tracking-wide text-ink-50 transition-all duration-500 ease-luxe hover:shadow-glow dark:bg-bronze-400 dark:text-ink-950 focus-luxe"
+                    >
+                      View the collection
+                      <ArrowUpRight size={14} />
+                    </a>
+                  </div>
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        );
+      }
+
+      // ---------- APP ----------
+      function App() {
+        const [selected, setSelected] = useState(null);
+        const [bagOpen, setBagOpen] = useState(false);
+        return (
+          <ThemeProvider>
+            <ToastProvider>
+              <LazyMotion features={domAnimation}>
+                <a
+                  href="#collection"
+                  className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-bronze-400 focus:px-4 focus:py-2 focus:text-sm focus:text-ink-950"
+                >
+                  Skip to content
+                </a>
+                <Nav onCart={() => setBagOpen(true)} />
+                <main>
+                  <Hero />
+                  <Marquee />
+                  <Collection onSelect={setSelected} />
+                  <Studio />
+                  <Voices />
+                  <CTA />
+                </main>
+                <Footer />
+                <AnimatePresence>
+                  {selected && (
+                    <ProductModal product={selected} onClose={() => setSelected(null)} />
+                  )}
+                </AnimatePresence>
+                <BagDrawer open={bagOpen} onClose={() => setBagOpen(false)} />
+              </LazyMotion>
+            </ToastProvider>
+          </ThemeProvider>
+        );
+      }
+
+      createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
